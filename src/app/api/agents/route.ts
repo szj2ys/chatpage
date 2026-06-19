@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createServerClient } from '@/lib/supabase/server'
 import { canCreateAgent } from '@/lib/billing'
+import { track } from '@/lib/analytics'
 
 export async function POST(req: NextRequest) {
   try {
@@ -57,6 +58,7 @@ export async function POST(req: NextRequest) {
     }
 
     // 4. Create initial source if URL is provided (Fixes Bug 1)
+    let sourceCount = 0
     if (url && typeof url === 'string' && url.trim()) {
       const trimmedUrl = url.trim()
       const { data: newSource, error: sourceError } = await supabase
@@ -72,6 +74,7 @@ export async function POST(req: NextRequest) {
         .single()
 
       if (!sourceError && newSource) {
+        sourceCount = 1
         // Kick off background processing asynchronously
         const { processSource } = await import('@/lib/rag/process')
         processSource(newSource.id).catch((err) => {
@@ -79,6 +82,8 @@ export async function POST(req: NextRequest) {
         })
       }
     }
+
+    track('agent_created', { hasUrl: !!url, sourceCount })
 
     const origin = req.nextUrl.origin
     const colorHex = color.replace('#', '')

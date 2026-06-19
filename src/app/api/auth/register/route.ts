@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createServerClient } from '@/lib/supabase/server'
+import { track } from '@/lib/analytics'
 
 export async function POST(req: NextRequest): Promise<NextResponse> {
   try {
@@ -17,6 +18,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
       return NextResponse.json({ error: error.message }, { status: 400 })
     }
 
+    track('user_registered')
     return NextResponse.json({ user: { id: data.user?.id, email: data.user?.email } })
   } catch {
     return NextResponse.json({ error: '注册失败' }, { status: 500 })

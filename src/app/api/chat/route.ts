@@ -3,6 +3,7 @@ import { createServerClient } from '@/lib/supabase/server'
 import { streamChat, createEmbedding, type LLMProvider } from '@/lib/llm'
 import { buildPrompt } from '@/lib/rag'
 import { getCurrentMonth, canSendMessage } from '@/lib/billing'
+import { track } from '@/lib/analytics'
 
 export async function POST(req: NextRequest): Promise<Response> {
   try {
@@ -125,6 +126,8 @@ export async function POST(req: NextRequest): Promise<Response> {
         content: message,
       })
     }
+
+    track('chat_message_sent')
 
     const encoder = new TextEncoder()
     let fullResponse = ''

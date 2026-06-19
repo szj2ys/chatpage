@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { ChatWindow } from '@/components/chat-window'
+import { track } from '@/lib/analytics'
 
 interface Agent {
   id: string
@@ -533,6 +534,7 @@ export function DashboardContent({ userId }: { userId: string }) {
                     </pre>
                     <button
                       onClick={() => {
+                        track('embed_code_copied')
                         navigator.clipboard.writeText(getEmbedCodeForAgent(selectedAgent))
                         alert('已复制嵌入代码')
                       }}
