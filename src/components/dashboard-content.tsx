@@ -347,21 +347,24 @@ export function DashboardContent({ userId }: { userId: string }) {
               const sNum = idx + 1
               const isActive = sNum === step
               const isDone = sNum < step
+              const isError = isActive && sNum === 2 && allSourcesFailed
               return (
                 <div key={s.label} className="flex items-center gap-2">
                   <span
                     className={`w-6 h-6 rounded-full text-xs flex items-center justify-center font-medium ${
-                      isActive
-                        ? 'bg-[var(--color-text-primary)] text-white'
-                        : isDone
-                          ? 'bg-green-500 text-white'
-                          : 'bg-gray-150 text-gray-500 border border-gray-200'
+                      isError
+                        ? 'bg-red-500 text-white ring-2 ring-red-300'
+                        : isActive
+                          ? 'bg-[var(--color-text-primary)] text-white'
+                          : isDone
+                            ? 'bg-green-500 text-white'
+                            : 'bg-gray-150 text-gray-500 border border-gray-200'
                     }`}
                   >
-                    {isDone ? '✓' : sNum}
+                    {isDone ? '✓' : isError ? '!' : sNum}
                   </span>
-                  <span className={`text-sm ${isActive || isDone ? 'text-gray-900 font-medium' : 'text-gray-400'}`}>
-                    {s.label}
+                  <span className={`text-sm ${isError ? 'text-red-600 font-medium' : isActive || isDone ? 'text-gray-900 font-medium' : 'text-gray-400'}`}>
+                    {isError ? '配置知识库（处理失败）' : s.label}
                   </span>
                   {idx < 2 && <span className="text-gray-300">→</span>}
                 </div>
