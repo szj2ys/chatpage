@@ -1,10 +1,11 @@
 import { NextRequest } from 'next/server'
 import { createServerClient } from '@/lib/supabase/server'
-import { streamChat, type LLMProvider } from '@/lib/llm'
+import { streamChat, createEmbedding, type LLMProvider } from '@/lib/llm'
 import { buildPrompt } from '@/lib/rag'
 import { getCurrentMonth, canSendMessage } from '@/lib/billing'
+import { track } from '@/lib/analytics'
 
-export async function POST(req: NextRequest) {
+export async function POST(req: NextRequest): Promise<Response> {
   try {
     const { agentId, message, sessionId, history } = await req.json()
 
@@ -15,7 +16,7 @@ export async function POST(req: NextRequest) {
       })
     }
 
-    const supabase = createServerClient()
+    const supabase = await createServerClient()
 
     const { data: agent, error: agentError } = await supabase
       .from('agents')
@@ -61,17 +62,26 @@ export async function POST(req: NextRequest) {
       })
     }
 
-    const { data: sources } = await supabase
-      .from('sources')
-      .select('id')
-      .eq('agent_id', agentId)
-      .eq('status', 'success')
+    // RAG retrieval: embed user message and search for relevant chunks
+    let chunks: string[] = []
+    try {
+      const embedding = await createEmbedding(message, apiKey)
+      const { data: matchedChunks } = await supabase
+        .rpc('match_chunks', {
+          query_embedding: JSON.stringify(embedding),
+          match_agent_id: agentId,
+          match_count: 5,
+        })
 
-    const context = sources?.length
-      ? `已索引 ${sources.length} 个数据源。知识库已就绪。`
-      : '暂无知识库数据。'
+      if (matchedChunks && matchedChunks.length > 0) {
+        chunks = matchedChunks.map((c: { content: string }) => c.content)
+      }
+    } catch (ragError) {
+      // RAG retrieval is best-effort; log but don't block chat
+      console.error('RAG retrieval failed:', ragError)
+    }
 
-    const systemPrompt = buildPrompt(agent.name, context, message)
+    const systemPrompt = buildPrompt(agent.name, chunks)
     const messages = [
       { role: 'system' as const, content: systemPrompt },
       ...(history || []).slice(-10).map((m: { role: string; content: string }) => ({
@@ -81,19 +91,43 @@ export async function POST(req: NextRequest) {
       { role: 'user' as const, content: message },
     ]
 
-    const { data: conv } = await supabase
-      .from('conversations')
-      .insert({ agent_id: agentId, session_id: sessionId || crypto.randomUUID() })
-      .select('id')
-      .single()
+    // Reuse existing conversation for the same session, or create new one
+    const effectiveSessionId = sessionId || crypto.randomUUID()
+    let convId: string | null = null
 
-    if (conv) {
+    if (sessionId) {
+      const { data: existingConv } = await supabase
+        .from('conversations')
+        .select('id')
+        .eq('agent_id', agentId)
+        .eq('session_id', sessionId)
+        .order('created_at', { ascending: false })
+        .limit(1)
+        .single()
+
+      if (existingConv) {
+        convId = existingConv.id
+      }
+    }
+
+    if (!convId) {
+      const { data: newConv } = await supabase
+        .from('conversations')
+        .insert({ agent_id: agentId, session_id: effectiveSessionId })
+        .select('id')
+        .single()
+      convId = newConv?.id || null
+    }
+
+    if (convId) {
       await supabase.from('messages').insert({
-        conversation_id: conv.id,
+        conversation_id: convId,
         role: 'user',
         content: message,
       })
     }
+
+    track('chat_message_sent')
 
     const encoder = new TextEncoder()
     let fullResponse = ''
@@ -111,21 +145,19 @@ export async function POST(req: NextRequest) {
             controller.enqueue(encoder.encode(`data: ${JSON.stringify({ chunk })}\n\n`))
           }
 
-          if (conv && fullResponse) {
+          if (convId && fullResponse) {
             await supabase.from('messages').insert({
-              conversation_id: conv.id,
+              conversation_id: convId,
               role: 'assistant',
               content: fullResponse,
             })
           }
 
-          // Upsert message count
-          await supabase
-            .from('message_counts')
-            .upsert(
-              { user_id: agent.user_id, year_month: month, count: currentCount + 1 },
-              { onConflict: 'user_id,year_month' }
-            )
+          // Atomic message count increment via RPC to prevent race conditions
+          await supabase.rpc('increment_message_count', {
+            p_user_id: agent.user_id,
+            p_year_month: month,
+          })
 
           controller.enqueue(encoder.encode('data: [DONE]\n\n'))
           controller.close()

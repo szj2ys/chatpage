@@ -116,13 +116,45 @@ export async function* streamChat(
 
       try {
         const json = JSON.parse(trimmed.slice(6))
-        const delta = isAnthropic
-          ? json?.delta?.text
-          : json?.choices?.[0]?.delta?.content
+        let delta: string | undefined
+        if (isAnthropic) {
+          // Anthropic sends text in multiple event types:
+          // - content_block_delta: { delta: { type: "text_delta", text: "..." } }
+          // - message_delta: { delta: { text: "..." } }
+          delta = json?.delta?.text || json?.delta?.content?.[0]?.text
+        } else {
+          delta = json?.choices?.[0]?.delta?.content
+        }
         if (delta) yield delta
       } catch {
         // skip malformed JSON
       }
     }
   }
+}
+
+export async function createEmbedding(text: string, apiKey: string): Promise<number[]> {
+  const res = await fetch('https://api.openai.com/v1/embeddings', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${apiKey}`,
+    },
+    body: JSON.stringify({
+      model: 'text-embedding-3-small',
+      input: text,
+    }),
+  })
+
+  if (!res.ok) {
+    throw new Error(`Embedding API error: ${res.status} ${res.statusText || ''}`.trim())
+  }
+
+  const json = await res.json()
+  const embedding = json?.data?.[0]?.embedding
+  if (!embedding) {
+    throw new Error('Malformed embedding response')
+  }
+
+  return embedding
 }

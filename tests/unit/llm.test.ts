@@ -64,4 +64,43 @@ describe('LLM Module', () => {
       expect(results).toEqual(['你好', '世界'])
     })
   })
+
+  describe('createEmbedding', () => {
+    it('sends correct body and returns embedding vector', async () => {
+      const mockEmbedding = Array(1536).fill(0.1)
+      global.fetch = vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({
+          data: [{ embedding: mockEmbedding }]
+        })
+      })
+
+      const { createEmbedding } = await import('@/lib/llm')
+      const vector = await createEmbedding('text chunk content', 'sk-test-key')
+
+      expect(global.fetch).toHaveBeenCalledWith('https://api.openai.com/v1/embeddings', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer sk-test-key'
+        },
+        body: JSON.stringify({
+          model: 'text-embedding-3-small',
+          input: 'text chunk content'
+        })
+      })
+      expect(vector).toEqual(mockEmbedding)
+    })
+
+    it('throws error when API fails', async () => {
+      global.fetch = vi.fn().mockResolvedValue({
+        ok: false,
+        status: 400,
+        statusText: 'Bad Request'
+      })
+
+      const { createEmbedding } = await import('@/lib/llm')
+      await expect(createEmbedding('test', 'sk-key')).rejects.toThrow('Embedding API error: 400 Bad Request')
+    })
+  })
 })

@@ -8,13 +8,9 @@
  */
 export function extractTextFromHtml(html: string): string {
   let text = html
-  // Remove script tags and content
   text = text.replace(/<script[\s\S]*?<\/script>/gi, '')
-  // Remove style tags and content
   text = text.replace(/<style[\s\S]*?<\/style>/gi, '')
-  // Remove all HTML tags
   text = text.replace(/<[^>]+>/g, ' ')
-  // Decode common HTML entities
   text = text
     .replace(/&amp;/g, '&')
     .replace(/&lt;/g, '<')
@@ -22,7 +18,6 @@ export function extractTextFromHtml(html: string): string {
     .replace(/&nbsp;/g, ' ')
     .replace(/&#39;/g, "'")
     .replace(/&quot;/g, '"')
-  // Collapse whitespace
   text = text.replace(/\s+/g, ' ').trim()
   return text
 }
@@ -42,7 +37,6 @@ export function chunkText(text: string, maxChunkSize: number = 500, overlap: num
       chunks.push(text.slice(start))
       break
     }
-    // Try to break at a sentence boundary
     const slice = text.slice(start, end)
     const lastPeriod = slice.lastIndexOf('. ')
     const lastNewline = slice.lastIndexOf('\n')
@@ -75,28 +69,32 @@ export async function fetchUrlContent(url: string): Promise<string> {
 }
 
 /**
- * Parse PDF buffer to text (placeholder — requires pdf-parse at runtime)
+ * Parse PDF buffer to text using pdf-parse default export
  */
 export async function parsePdf(buffer: Buffer): Promise<string> {
   try {
-    const { PDFParse } = await import('pdf-parse')
-    const parser = new PDFParse({ data: new Uint8Array(buffer) })
-    const data = await parser.getText()
-    return data.text
-  } catch {
-    throw new Error('PDF parsing failed')
+    const pdfModule = await import('pdf-parse') as any
+    const pdf = pdfModule.default || pdfModule
+    const data = await pdf(buffer)
+    return data.text || ''
+  } catch (err: unknown) {
+    throw new Error(`PDF parsing failed: ${err instanceof Error ? err.message : 'Unknown error'}`)
   }
 }
 
 /**
- * Build a system prompt with retrieved context
+ * Build a system prompt with retrieved context chunks.
+ * Accepts an array of chunk texts instead of embedding the user message.
  */
-export function buildPrompt(brandName: string, context: string, userMessage: string): string {
-  return `你是 ${brandName} 的客服助手。根据以下参考资料回答用户问题。
-如果资料中没有相关信息，回答"抱歉，这个问题我暂时无法回答，建议联系人工客服。"
+export function buildPrompt(brandName: string, chunks: string[]): string {
+  const contextText = chunks.length > 0
+    ? chunks.map((chunk, index) => `[${index + 1}] ${chunk}`).join('\n\n')
+    : '暂无知识库参考资料。'
+
+  return `你是 ${brandName} 的智能客服助手。根据以下参考资料回答用户问题。
+如果资料中没有相关信息，或者无法从中推导出来，请回答"抱歉，这个问题我暂时无法回答，建议联系人工客服。"
+请用与用户提问相同的语言进行友好专业的解答。
 
 参考资料:
-${context}
-
-用户问题: ${userMessage}`
+${contextText}`
 }

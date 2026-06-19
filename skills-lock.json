@@ -1,0 +1,599 @@
+{
+  "version": 1,
+  "skills": {
+    "ai-evals": {
+      "source": "RefoundAI/lenny-skills",
+      "sourceType": "github",
+      "skillPath": "skills/ai-evals/SKILL.md",
+      "computedHash": "38bfd4038f2cc53546774358ba4dc0c03d5c00077b596149b05896292d601560"
+    },
+    "ai-product-strategy": {
+      "source": "RefoundAI/lenny-skills",
+      "sourceType": "github",
+      "skillPath": "skills/ai-product-strategy/SKILL.md",
+      "computedHash": "338db45dda6caa9b6dbcda65391a3df5fd7e60f39b9faa98a89ef1ea734343c6"
+    },
+    "analyzing-user-feedback": {
+      "source": "RefoundAI/lenny-skills",
+      "sourceType": "github",
+      "skillPath": "skills/analyzing-user-feedback/SKILL.md",
+      "computedHash": "dff6d65a3f8f29a75019908af79d41ca693bdd70bbc798a0a04aef68df5eee6d"
+    },
+    "behavioral-product-design": {
+      "source": "RefoundAI/lenny-skills",
+      "sourceType": "github",
+      "skillPath": "skills/behavioral-product-design/SKILL.md",
+      "computedHash": "3090e0681b1a23fd8074c86e8f47120c6c940b756f1fcfa68a80bcecde838d10"
+    },
+    "brand-storytelling": {
+      "source": "RefoundAI/lenny-skills",
+      "sourceType": "github",
+      "skillPath": "skills/brand-storytelling/SKILL.md",
+      "computedHash": "9603a428066d7842afdda78037c4ea8b0b45b50bab20fb7452db9f4a08b42d85"
+    },
+    "brandkit": {
+      "source": "Leonxlnx/taste-skill",
+      "sourceType": "github",
+      "skillPath": "skills/brandkit/SKILL.md",
+      "computedHash": "b63012f3c3d21197e0185d3e9cc7ec40c589fb10e0b5a32a561739de31aa3f20"
+    },
+    "building-a-promotion-case": {
+      "source": "RefoundAI/lenny-skills",
+      "sourceType": "github",
+      "skillPath": "skills/building-a-promotion-case/SKILL.md",
+      "computedHash": "43edef40c40543a46f57822c199da64b77db2cf1b9521e9eddc5ba0e6f6bc66c"
+    },
+    "building-sales-team": {
+      "source": "RefoundAI/lenny-skills",
+      "sourceType": "github",
+      "skillPath": "skills/building-sales-team/SKILL.md",
+      "computedHash": "7282628e30447efd7eeeecd8209880c27fd6fcee793967a5172bbb75c6a722eb"
+    },
+    "building-team-culture": {
+      "source": "RefoundAI/lenny-skills",
+      "sourceType": "github",
+      "skillPath": "skills/building-team-culture/SKILL.md",
+      "computedHash": "83b7c3434a62cbf447f6847fc3d03f11eff5fce7a2fa2194c05aa4c3e91cfc73"
+    },
+    "building-with-llms": {
+      "source": "RefoundAI/lenny-skills",
+      "sourceType": "github",
+      "skillPath": "skills/building-with-llms/SKILL.md",
+      "computedHash": "d77898b4af29428fb89777b83e994776cd3a44e4216c84e03251a1e7f2b0fc2b"
+    },
+    "career-transitions": {
+      "source": "RefoundAI/lenny-skills",
+      "sourceType": "github",
+      "skillPath": "skills/career-transitions/SKILL.md",
+      "computedHash": "2fb20c1e673ca79e3370ec2ae9dcdf4c3bc201d4dc128c716781974665b55ea7"
+    },
+    "coaching-pms": {
+      "source": "RefoundAI/lenny-skills",
+      "sourceType": "github",
+      "skillPath": "skills/coaching-pms/SKILL.md",
+      "computedHash": "d4d8eaa69df70d3b3451ea27b5f056920fa8cc77b2a65308e37396d249727bde"
+    },
+    "community-building": {
+      "source": "RefoundAI/lenny-skills",
+      "sourceType": "github",
+      "skillPath": "skills/community-building/SKILL.md",
+      "computedHash": "2269cd5b622648f7e5832fcfe47af68b4aec995b8fc3539510de1b85dd47dd4e"
+    },
+    "competitive-analysis": {
+      "source": "RefoundAI/lenny-skills",
+      "sourceType": "github",
+      "skillPath": "skills/competitive-analysis/SKILL.md",
+      "computedHash": "30201340b5dcbf23757fec29b281055d94093bded07117d418b073873341cfcc"
+    },
+    "conducting-interviews": {
+      "source": "RefoundAI/lenny-skills",
+      "sourceType": "github",
+      "skillPath": "skills/conducting-interviews/SKILL.md",
+      "computedHash": "621d8036cc6144c9a8c4b42c7bd995330ccf9f50384dc92060fe718f6d94b8fa"
+    },
+    "conducting-user-interviews": {
+      "source": "RefoundAI/lenny-skills",
+      "sourceType": "github",
+      "skillPath": "skills/conducting-user-interviews/SKILL.md",
+      "computedHash": "d449a164f5dde8a5a87851f086da503dd5e29099897f5ed5855535e7ffb1bde6"
+    },
+    "content-marketing": {
+      "source": "RefoundAI/lenny-skills",
+      "sourceType": "github",
+      "skillPath": "skills/content-marketing/SKILL.md",
+      "computedHash": "cd85859577277bf36b0cbd60de7351561c536b96c2fa88e61f0e97a58d0f5069"
+    },
+    "cross-functional-collaboration": {
+      "source": "RefoundAI/lenny-skills",
+      "sourceType": "github",
+      "skillPath": "skills/cross-functional-collaboration/SKILL.md",
+      "computedHash": "e1696f5fee7e4208e34e10169f7aa6a841ed322cffda764151b674cc33719bfa"
+    },
+    "defining-product-vision": {
+      "source": "RefoundAI/lenny-skills",
+      "sourceType": "github",
+      "skillPath": "skills/defining-product-vision/SKILL.md",
+      "computedHash": "ad91967dc8565e6f8868e34cbd003535a46b62f02429d43750f959caca1cbfba"
+    },
+    "delegating-work": {
+      "source": "RefoundAI/lenny-skills",
+      "sourceType": "github",
+      "skillPath": "skills/delegating-work/SKILL.md",
+      "computedHash": "84ff5a7a9a37b976603526e0965eedcc279745e4f7911b2942ee602a35ed3d40"
+    },
+    "design-engineering": {
+      "source": "RefoundAI/lenny-skills",
+      "sourceType": "github",
+      "skillPath": "skills/design-engineering/SKILL.md",
+      "computedHash": "f531e35a26155da4d6001af2492977d2f9d5a57741469da4077986b5322e4cd7"
+    },
+    "design-systems": {
+      "source": "RefoundAI/lenny-skills",
+      "sourceType": "github",
+      "skillPath": "skills/design-systems/SKILL.md",
+      "computedHash": "3a74ca8137b98350f67aabdcb7d165a0c89d5590a1b4467316f552b0774b1bcc"
+    },
+    "design-taste-frontend": {
+      "source": "Leonxlnx/taste-skill",
+      "sourceType": "github",
+      "skillPath": "skills/taste-skill/SKILL.md",
+      "computedHash": "6d838b246d0e35d0b53f4f23f98ba7a1dd561937e64f7d0c7553b0928e376c3e"
+    },
+    "design-taste-frontend-v1": {
+      "source": "Leonxlnx/taste-skill",
+      "sourceType": "github",
+      "skillPath": "skills/taste-skill-v1/SKILL.md",
+      "computedHash": "338a6f574f10fcdd6df0f1eae029c49ce075c7770c4217fcfe38ca9cf684bc7c"
+    },
+    "designing-growth-loops": {
+      "source": "RefoundAI/lenny-skills",
+      "sourceType": "github",
+      "skillPath": "skills/designing-growth-loops/SKILL.md",
+      "computedHash": "6242d733e5e1755e4a6094ba9cb8f7cd57899e0314bcbaf255475fbed7d8b719"
+    },
+    "designing-surveys": {
+      "source": "RefoundAI/lenny-skills",
+      "sourceType": "github",
+      "skillPath": "skills/designing-surveys/SKILL.md",
+      "computedHash": "6d988f04fc48420fe734a2d7172a69f9e32bbba12483d855ffffc4abdeab6f05"
+    },
+    "dogfooding": {
+      "source": "RefoundAI/lenny-skills",
+      "sourceType": "github",
+      "skillPath": "skills/dogfooding/SKILL.md",
+      "computedHash": "117e2f686fdf54f47937198b624d27314243260f47d17616b9c998f752ad8006"
+    },
+    "energy-management": {
+      "source": "RefoundAI/lenny-skills",
+      "sourceType": "github",
+      "skillPath": "skills/energy-management/SKILL.md",
+      "computedHash": "fb69c4c707adafc1527e0a504c85529f36c1b9d12a9c0bcb93368b5a23afd1f9"
+    },
+    "engineering-culture": {
+      "source": "RefoundAI/lenny-skills",
+      "sourceType": "github",
+      "skillPath": "skills/engineering-culture/SKILL.md",
+      "computedHash": "2ab74be895d3d8e2b507be2c3a42d9dd38a30c7b1b14b4b70cdbaadc9aaf7d93"
+    },
+    "enterprise-sales": {
+      "source": "RefoundAI/lenny-skills",
+      "sourceType": "github",
+      "skillPath": "skills/enterprise-sales/SKILL.md",
+      "computedHash": "ce1132a63addb0187c9cbe3b99bd3dae75eadd77816842c598796952467ce16c"
+    },
+    "evaluating-candidates": {
+      "source": "RefoundAI/lenny-skills",
+      "sourceType": "github",
+      "skillPath": "skills/evaluating-candidates/SKILL.md",
+      "computedHash": "91e477c2de76ba4253e86a8f8992f4addd0b60f4130286b27c3c6f713085db8f"
+    },
+    "evaluating-new-technology": {
+      "source": "RefoundAI/lenny-skills",
+      "sourceType": "github",
+      "skillPath": "skills/evaluating-new-technology/SKILL.md",
+      "computedHash": "0676fd43d25c47253c324f692e0822d52341409648111b470e8159e5e6f18fb6"
+    },
+    "evaluating-trade-offs": {
+      "source": "RefoundAI/lenny-skills",
+      "sourceType": "github",
+      "skillPath": "skills/evaluating-trade-offs/SKILL.md",
+      "computedHash": "dcee53cdcbe8c81b9263bef0f84d59fcbffb41d67ab9cfe8bf0519563a37188f"
+    },
+    "finding-mentors-sponsors": {
+      "source": "RefoundAI/lenny-skills",
+      "sourceType": "github",
+      "skillPath": "skills/finding-mentors-sponsors/SKILL.md",
+      "computedHash": "43e18c65eda962ce7decc1cd6f1c03d53b2142ead0d5250d2c013c2ee7dba053"
+    },
+    "founder-sales": {
+      "source": "RefoundAI/lenny-skills",
+      "sourceType": "github",
+      "skillPath": "skills/founder-sales/SKILL.md",
+      "computedHash": "896220542e1db3e30638569a7d92d589d6c823b93a8d4e01f498ff090a852289"
+    },
+    "full-output-enforcement": {
+      "source": "Leonxlnx/taste-skill",
+      "sourceType": "github",
+      "skillPath": "skills/output-skill/SKILL.md",
+      "computedHash": "26bd29ce4c5e02c7666b2d503609bf466bd32290822e91f0e984147048dbb924"
+    },
+    "fundraising": {
+      "source": "RefoundAI/lenny-skills",
+      "sourceType": "github",
+      "skillPath": "skills/fundraising/SKILL.md",
+      "computedHash": "819d9b507b5d08e458400e3109650f8d963586d5a89e2d9a1daa76bc5105cea6"
+    },
+    "giving-presentations": {
+      "source": "RefoundAI/lenny-skills",
+      "sourceType": "github",
+      "skillPath": "skills/giving-presentations/SKILL.md",
+      "computedHash": "cca5aede5d8f96d8823ec6d7264d613ce6b0b6f055a7d011c8b706218fbdf629"
+    },
+    "gpt-taste": {
+      "source": "Leonxlnx/taste-skill",
+      "sourceType": "github",
+      "skillPath": "skills/gpt-tasteskill/SKILL.md",
+      "computedHash": "cc8f0c601d8240a124e1d11634351a2be7b8a72fd807c75e5b6bf7afcd5ddee0"
+    },
+    "having-difficult-conversations": {
+      "source": "RefoundAI/lenny-skills",
+      "sourceType": "github",
+      "skillPath": "skills/having-difficult-conversations/SKILL.md",
+      "computedHash": "b52f4f3ae310bb20d0f53b880a1d9f309a8270ed5fd7e6e24bd2b60a75428c27"
+    },
+    "high-end-visual-design": {
+      "source": "Leonxlnx/taste-skill",
+      "sourceType": "github",
+      "skillPath": "skills/soft-skill/SKILL.md",
+      "computedHash": "7db385e4c5370e5a7fca9704a1361b056e4504ea6a03924bb86f33a4f00b5c73"
+    },
+    "image-to-code": {
+      "source": "Leonxlnx/taste-skill",
+      "sourceType": "github",
+      "skillPath": "skills/image-to-code-skill/SKILL.md",
+      "computedHash": "58517b03b2a01f4c9ba65861559d03df931400871bbc200978c975b24bb92c73"
+    },
+    "imagegen-frontend-mobile": {
+      "source": "Leonxlnx/taste-skill",
+      "sourceType": "github",
+      "skillPath": "skills/imagegen-frontend-mobile/SKILL.md",
+      "computedHash": "9ab7f4f6ce66a3cff02bbf5894e5bd5af50bf5d6ef0adffdc88e8fab772fe44f"
+    },
+    "imagegen-frontend-web": {
+      "source": "Leonxlnx/taste-skill",
+      "sourceType": "github",
+      "skillPath": "skills/imagegen-frontend-web/SKILL.md",
+      "computedHash": "65f5ae59fa317567809438310b1c54f78cd133426deb43e4d3d4ca4c8f541628"
+    },
+    "industrial-brutalist-ui": {
+      "source": "Leonxlnx/taste-skill",
+      "sourceType": "github",
+      "skillPath": "skills/brutalist-skill/SKILL.md",
+      "computedHash": "8fc355c4aadb7d29c53ca28bc41be3cd6eea765d121e3737c4dc2d0f90a8effa"
+    },
+    "launch-marketing": {
+      "source": "RefoundAI/lenny-skills",
+      "sourceType": "github",
+      "skillPath": "skills/launch-marketing/SKILL.md",
+      "computedHash": "d16cdbc8c00dd8dbd85ddd8721f16f2a56368e20846448a455931ca3399fc97f"
+    },
+    "managing-imposter-syndrome": {
+      "source": "RefoundAI/lenny-skills",
+      "sourceType": "github",
+      "skillPath": "skills/managing-imposter-syndrome/SKILL.md",
+      "computedHash": "82e07f9f538fb7fe4a948142e2e8eac9e6d8e01cce5b90e91c450fe8e59c84ee"
+    },
+    "managing-tech-debt": {
+      "source": "RefoundAI/lenny-skills",
+      "sourceType": "github",
+      "skillPath": "skills/managing-tech-debt/SKILL.md",
+      "computedHash": "db7d342a8d580fce735134e871ff5509d6bac6ad5163979a9e87707b6925e733"
+    },
+    "managing-timelines": {
+      "source": "RefoundAI/lenny-skills",
+      "sourceType": "github",
+      "skillPath": "skills/managing-timelines/SKILL.md",
+      "computedHash": "677f6a75ecf0fb078bb68d879c41580f228260e1e5299834db6fbccc6dd94cc7"
+    },
+    "managing-up": {
+      "source": "RefoundAI/lenny-skills",
+      "sourceType": "github",
+      "skillPath": "skills/managing-up/SKILL.md",
+      "computedHash": "81adf8273cb851aa22d4c9668b16b709946b0e9e467e9403499ae3dc7b7882c8"
+    },
+    "marketplace-liquidity": {
+      "source": "RefoundAI/lenny-skills",
+      "sourceType": "github",
+      "skillPath": "skills/marketplace-liquidity/SKILL.md",
+      "computedHash": "2fde3587bf6deb827179a5f3ba9549f7e426b7aa0ec0e6b88e3ae87042e792af"
+    },
+    "measuring-product-market-fit": {
+      "source": "RefoundAI/lenny-skills",
+      "sourceType": "github",
+      "skillPath": "skills/measuring-product-market-fit/SKILL.md",
+      "computedHash": "57506e9d2588d2fbf7f04a090024eb9296a449e788bdc2c72ecbf3ebd13ed1f3"
+    },
+    "media-relations": {
+      "source": "RefoundAI/lenny-skills",
+      "sourceType": "github",
+      "skillPath": "skills/media-relations/SKILL.md",
+      "computedHash": "27b55bf4b7ec61c95c8868d5d7076c45f882703b8009f3e0c6da5d3a35d70c3a"
+    },
+    "minimalist-ui": {
+      "source": "Leonxlnx/taste-skill",
+      "sourceType": "github",
+      "skillPath": "skills/minimalist-skill/SKILL.md",
+      "computedHash": "08873a3131d3be27bef9bf3304b310b16b44ca6e3561aebe532797be3443f6bd"
+    },
+    "negotiating-offers": {
+      "source": "RefoundAI/lenny-skills",
+      "sourceType": "github",
+      "skillPath": "skills/negotiating-offers/SKILL.md",
+      "computedHash": "bb2c125b546be2d3a87b4ca7ebb8ddaced3233d4b8175f39c37d602ce2ba4cca"
+    },
+    "onboarding-new-hires": {
+      "source": "RefoundAI/lenny-skills",
+      "sourceType": "github",
+      "skillPath": "skills/onboarding-new-hires/SKILL.md",
+      "computedHash": "366f6825e8e3b1350babd08d7036d4cf75ef8be8147022262c94833b8253253b"
+    },
+    "organizational-design": {
+      "source": "RefoundAI/lenny-skills",
+      "sourceType": "github",
+      "skillPath": "skills/organizational-design/SKILL.md",
+      "computedHash": "c8f7404e7b66be02c1551c2107c958251d2554b18e5ea41938d7b27581f4d14c"
+    },
+    "organizational-transformation": {
+      "source": "RefoundAI/lenny-skills",
+      "sourceType": "github",
+      "skillPath": "skills/organizational-transformation/SKILL.md",
+      "computedHash": "7c5c0aa1ae31fecb46426b307773102d0d6276254d04c02086fb72a0446b4e8f"
+    },
+    "partnership-bd": {
+      "source": "RefoundAI/lenny-skills",
+      "sourceType": "github",
+      "skillPath": "skills/partnership-bd/SKILL.md",
+      "computedHash": "eb0e177e696d27ea626d42d2928364bc0299aecd1890ba6b350959197b9a01cf"
+    },
+    "personal-productivity": {
+      "source": "RefoundAI/lenny-skills",
+      "sourceType": "github",
+      "skillPath": "skills/personal-productivity/SKILL.md",
+      "computedHash": "30ae910d4a554e6711cce6eca324064f9f55f35416eda5b9cf32afc95db75dd4"
+    },
+    "planning-under-uncertainty": {
+      "source": "RefoundAI/lenny-skills",
+      "sourceType": "github",
+      "skillPath": "skills/planning-under-uncertainty/SKILL.md",
+      "computedHash": "80972396ab6b9a391112f1dbb2ff9e518affa9aab9f98226123754a0ede38f82"
+    },
+    "platform-infrastructure": {
+      "source": "RefoundAI/lenny-skills",
+      "sourceType": "github",
+      "skillPath": "skills/platform-infrastructure/SKILL.md",
+      "computedHash": "8f81819af6448f3db769b57b01bf2c403dc4c56eafc6f965b6d7c3a4092c3747"
+    },
+    "platform-strategy": {
+      "source": "RefoundAI/lenny-skills",
+      "sourceType": "github",
+      "skillPath": "skills/platform-strategy/SKILL.md",
+      "computedHash": "4297804f279b32a358d8abfe0bdf601624dc60b854ce18ee3d19858bbf264e37"
+    },
+    "positioning-messaging": {
+      "source": "RefoundAI/lenny-skills",
+      "sourceType": "github",
+      "skillPath": "skills/positioning-messaging/SKILL.md",
+      "computedHash": "58f9eb3ae58b0d7971c55dd95c4b62ec8520df611792aff7bb3bc1da0b0b7135"
+    },
+    "post-mortems-retrospectives": {
+      "source": "RefoundAI/lenny-skills",
+      "sourceType": "github",
+      "skillPath": "skills/post-mortems-retrospectives/SKILL.md",
+      "computedHash": "a63a7624e0cb10df2b0c09d2fe683cf250b7c27e12c156ba1871a3e83dedf1e8"
+    },
+    "pricing-strategy": {
+      "source": "RefoundAI/lenny-skills",
+      "sourceType": "github",
+      "skillPath": "skills/pricing-strategy/SKILL.md",
+      "computedHash": "6d97bbac2752f5d059d9bf871655ad3878a17589468a6bb9a20e693d7243c408"
+    },
+    "prioritizing-roadmap": {
+      "source": "RefoundAI/lenny-skills",
+      "sourceType": "github",
+      "skillPath": "skills/prioritizing-roadmap/SKILL.md",
+      "computedHash": "24ced83ff6c0ca0e0f15a37a6e87d2d47a492237f1ef5b966a1670e9c8c00306"
+    },
+    "problem-definition": {
+      "source": "RefoundAI/lenny-skills",
+      "sourceType": "github",
+      "skillPath": "skills/problem-definition/SKILL.md",
+      "computedHash": "aba304cd9cccbc00a669ac7667d0c9db70e67fc0ddaf6231dd31ccc006b06e2d"
+    },
+    "product-led-sales": {
+      "source": "RefoundAI/lenny-skills",
+      "sourceType": "github",
+      "skillPath": "skills/product-led-sales/SKILL.md",
+      "computedHash": "da3fcdb534f96fd015a8cb130869972da7167671e5d0f4faa4621ab67c88750f"
+    },
+    "product-operations": {
+      "source": "RefoundAI/lenny-skills",
+      "sourceType": "github",
+      "skillPath": "skills/product-operations/SKILL.md",
+      "computedHash": "8add0afd25485a888ea5e49f3cbf90d10f09187c0b69e49f71f270c399898458"
+    },
+    "product-taste-intuition": {
+      "source": "RefoundAI/lenny-skills",
+      "sourceType": "github",
+      "skillPath": "skills/product-taste-intuition/SKILL.md",
+      "computedHash": "5208a01db6471a555a02c82dd5192edd47f74836662cd9f32b17ad68c16b3eb2"
+    },
+    "redesign-existing-projects": {
+      "source": "Leonxlnx/taste-skill",
+      "sourceType": "github",
+      "skillPath": "skills/redesign-skill/SKILL.md",
+      "computedHash": "b405eee0e0e80fc243f731d9aa368bca307e356db7e6157d27101d369dac6726"
+    },
+    "retention-engagement": {
+      "source": "RefoundAI/lenny-skills",
+      "sourceType": "github",
+      "skillPath": "skills/retention-engagement/SKILL.md",
+      "computedHash": "9cdc088da6027459f96fab8e9b41df463519526d228e9b4ad28ea171e1513b44"
+    },
+    "running-decision-processes": {
+      "source": "RefoundAI/lenny-skills",
+      "sourceType": "github",
+      "skillPath": "skills/running-decision-processes/SKILL.md",
+      "computedHash": "51f3470b01755c970bd2661a4aff8414262f10e5f84a235316c6c0b23e66f13c"
+    },
+    "running-design-reviews": {
+      "source": "RefoundAI/lenny-skills",
+      "sourceType": "github",
+      "skillPath": "skills/running-design-reviews/SKILL.md",
+      "computedHash": "b26654a92ad81bc43dc13b70a38dc70e68d45ba840d0616cc5d99772791d8ff6"
+    },
+    "running-effective-1-1s": {
+      "source": "RefoundAI/lenny-skills",
+      "sourceType": "github",
+      "skillPath": "skills/running-effective-1-1s/SKILL.md",
+      "computedHash": "154989359c5799ead5e7708d2914af24461830419ad92dfa8154099085e46f06"
+    },
+    "running-effective-meetings": {
+      "source": "RefoundAI/lenny-skills",
+      "sourceType": "github",
+      "skillPath": "skills/running-effective-meetings/SKILL.md",
+      "computedHash": "95ba30351f50ddf1f56463e20ea0a03fb31ecefddaa773915c83645dd688815d"
+    },
+    "running-offsites": {
+      "source": "RefoundAI/lenny-skills",
+      "sourceType": "github",
+      "skillPath": "skills/running-offsites/SKILL.md",
+      "computedHash": "290e84e87149a4dc2b2f515870f4b5b2ab93505177ebed80d3c6ce308cd45bac"
+    },
+    "sales-compensation": {
+      "source": "RefoundAI/lenny-skills",
+      "sourceType": "github",
+      "skillPath": "skills/sales-compensation/SKILL.md",
+      "computedHash": "2c501efca0f0f098de306b1d4eb68ab63a19b9d905bed6713a33c43fa8f90387"
+    },
+    "sales-qualification": {
+      "source": "RefoundAI/lenny-skills",
+      "sourceType": "github",
+      "skillPath": "skills/sales-qualification/SKILL.md",
+      "computedHash": "874b3701fc6b8e77de6e9238e7434e656d5697629c55f421a6473cf919bac297"
+    },
+    "scoping-cutting": {
+      "source": "RefoundAI/lenny-skills",
+      "sourceType": "github",
+      "skillPath": "skills/scoping-cutting/SKILL.md",
+      "computedHash": "e35949f53eb53e16202e414f4c12a45b85083f8d8f56f2da8d9eaef916dd2834"
+    },
+    "setting-okrs-goals": {
+      "source": "RefoundAI/lenny-skills",
+      "sourceType": "github",
+      "skillPath": "skills/setting-okrs-goals/SKILL.md",
+      "computedHash": "25e51f08d0146447042ee3cc7cf866ed4244f18a2ef0d0a7ecff951a0c872218"
+    },
+    "shipping-products": {
+      "source": "RefoundAI/lenny-skills",
+      "sourceType": "github",
+      "skillPath": "skills/shipping-products/SKILL.md",
+      "computedHash": "59d0ecb44053846c21f7be926ab4404e2b7ed50e16f8e71a8c8fc2c14163033d"
+    },
+    "stakeholder-alignment": {
+      "source": "RefoundAI/lenny-skills",
+      "sourceType": "github",
+      "skillPath": "skills/stakeholder-alignment/SKILL.md",
+      "computedHash": "c1176b40f751993dec526545aafee43f9ff7195a0c4dedef1bee108c1deb7b93"
+    },
+    "startup-ideation": {
+      "source": "RefoundAI/lenny-skills",
+      "sourceType": "github",
+      "skillPath": "skills/startup-ideation/SKILL.md",
+      "computedHash": "ecd430a8166195b19024f26b802c86adc8306858fd995a11987eb1540cbf80f9"
+    },
+    "startup-pivoting": {
+      "source": "RefoundAI/lenny-skills",
+      "sourceType": "github",
+      "skillPath": "skills/startup-pivoting/SKILL.md",
+      "computedHash": "6b7760a4cf25670d40c8a242b7d69bfa3dc16bc96f0126abb75096f828aa21f8"
+    },
+    "stitch-design-taste": {
+      "source": "Leonxlnx/taste-skill",
+      "sourceType": "github",
+      "skillPath": "skills/stitch-skill/SKILL.md",
+      "computedHash": "3aa58992f0fd9673b975cd48cd4f8ae4b4976fd5cdd9f20e26d3d447aee317fb"
+    },
+    "systems-thinking": {
+      "source": "RefoundAI/lenny-skills",
+      "sourceType": "github",
+      "skillPath": "skills/systems-thinking/SKILL.md",
+      "computedHash": "52e35d31292c3954e15bcc306e9162f5b552d7ec84be4c20f73569b0e99d8b0d"
+    },
+    "team-rituals": {
+      "source": "RefoundAI/lenny-skills",
+      "sourceType": "github",
+      "skillPath": "skills/team-rituals/SKILL.md",
+      "computedHash": "4c6b403bd5d95c6a0cde13f49963a372ba83eceb73ce258dd207523f11412f4d"
+    },
+    "technical-roadmaps": {
+      "source": "RefoundAI/lenny-skills",
+      "sourceType": "github",
+      "skillPath": "skills/technical-roadmaps/SKILL.md",
+      "computedHash": "beda6704866862e5dd9fc5ec144d53b6b229ba8f98a4ad9bb1bf240006a837b5"
+    },
+    "usability-testing": {
+      "source": "RefoundAI/lenny-skills",
+      "sourceType": "github",
+      "skillPath": "skills/usability-testing/SKILL.md",
+      "computedHash": "96802ce30444a340556981f8f4df9d1939f18052bf099e84f8990db2d85e2ed0"
+    },
+    "user-onboarding": {
+      "source": "RefoundAI/lenny-skills",
+      "sourceType": "github",
+      "skillPath": "skills/user-onboarding/SKILL.md",
+      "computedHash": "5f34d31a0e3ca46e84af0180bf275a0c3d3700d40cd0617d0e5a29a12cc698e4"
+    },
+    "vibe-coding": {
+      "source": "RefoundAI/lenny-skills",
+      "sourceType": "github",
+      "skillPath": "skills/vibe-coding/SKILL.md",
+      "computedHash": "5ac01200ff0b537bdd3f90d60a9971566ee0e388a4d1e79bd5ca1897776510a6"
+    },
+    "working-backwards": {
+      "source": "RefoundAI/lenny-skills",
+      "sourceType": "github",
+      "skillPath": "skills/working-backwards/SKILL.md",
+      "computedHash": "35804435a41d3e0b424d60aa5cadf107235e765366f09b452e22b8c6b3980cdc"
+    },
+    "writing-job-descriptions": {
+      "source": "RefoundAI/lenny-skills",
+      "sourceType": "github",
+      "skillPath": "skills/writing-job-descriptions/SKILL.md",
+      "computedHash": "d8977ffa90e62c5f2068aed80f6064687b9d44d28b7aa99c78311c84970a9f28"
+    },
+    "writing-north-star-metrics": {
+      "source": "RefoundAI/lenny-skills",
+      "sourceType": "github",
+      "skillPath": "skills/writing-north-star-metrics/SKILL.md",
+      "computedHash": "78debe17d0406d789eaa55b621165a2eb98b6e52c79a4e01de93165c01385a8d"
+    },
+    "writing-prds": {
+      "source": "RefoundAI/lenny-skills",
+      "sourceType": "github",
+      "skillPath": "skills/writing-prds/SKILL.md",
+      "computedHash": "59f77c05d2e2fb9478b017f9cdd29951d1ceb53c6a6da93f27d2c9996e6403ca"
+    },
+    "writing-specs-designs": {
+      "source": "RefoundAI/lenny-skills",
+      "sourceType": "github",
+      "skillPath": "skills/writing-specs-designs/SKILL.md",
+      "computedHash": "9e4e90194940a16d694822921af28820c12dd6fd2ed6323c66d8d55595b583e4"
+    },
+    "written-communication": {
+      "source": "RefoundAI/lenny-skills",
+      "sourceType": "github",
+      "skillPath": "skills/written-communication/SKILL.md",
+      "computedHash": "55183c58d5afd3f8b4c1916bbca510a6624e7ef38bb14146f72a602c8ee2e26e"
+    }
+  }
+}

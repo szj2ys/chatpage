@@ -1,4 +1,5 @@
 import { createServerClient } from '@/lib/supabase/server'
+import { ChatWindow } from '@/components/chat-window'
 
 interface ChatPageProps {
   params: Promise<{ agentId: string }>
@@ -6,7 +7,7 @@ interface ChatPageProps {
 
 export default async function ChatPage({ params }: ChatPageProps) {
   const { agentId } = await params
-  const supabase = createServerClient()
+  const supabase = await createServerClient()
   const { data: agent } = await supabase
     .from('agents')
     .select('name, color')
@@ -17,19 +18,10 @@ export default async function ChatPage({ params }: ChatPageProps) {
   const agentColor = agent?.color || '#18181B'
 
   return (
-    <div className="h-screen flex flex-col bg-[var(--color-bg)]">
-      <header
-        className="px-6 py-4 text-white flex items-center justify-between"
-        style={{ backgroundColor: agentColor }}
-      >
-        <h1 className="font-medium">{agentName}</h1>
-      </header>
-      <main className="flex-1 flex items-center justify-center text-sm text-[var(--color-text-secondary)]">
-        <p>独立聊天页面 — 功能开发中</p>
-      </main>
-      <footer className="text-center py-3 text-xs text-[var(--color-text-secondary)]">
-        Powered by ChatPage
-      </footer>
-    </div>
+    <ChatWindow
+      agentId={agentId}
+      agentName={agentName}
+      agentColor={agentColor}
+    />
   )
 }
