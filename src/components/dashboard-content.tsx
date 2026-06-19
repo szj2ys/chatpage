@@ -27,6 +27,21 @@ interface UsageData {
   limit: number
   plan: string
 }
+interface ConversationWithPreview {
+  id: string
+  agent_id: string
+  session_id: string
+  created_at: string
+  message_count?: number
+  last_message_preview?: string
+}
+
+interface ConversationStats {
+  weeklyConversations: number
+  avgMessagesPerConversation: number
+  topKeywords: string[]
+}
+
 
 export function DashboardContent({ userId }: { userId: string }) {
   const [agents, setAgents] = useState<Agent[]>([])
@@ -52,6 +67,17 @@ export function DashboardContent({ userId }: { userId: string }) {
   // Upgrade Modal states
   const [showUpgradeModal, setShowUpgradeModal] = useState(false)
   const [upgradingPlan, setUpgradingPlan] = useState(false)
+  // Conversation dashboard states
+  const [activeTab, setActiveTab] = useState<'knowledge' | 'conversations'>('knowledge')
+  const [conversations, setConversations] = useState<ConversationWithPreview[]>([])
+  const [conversationsLoading, setConversationsLoading] = useState(false)
+  const [selectedConversation, setSelectedConversation] = useState<string | null>(null)
+  const [conversationMessages, setConversationMessages] = useState<Message[]>([])
+  const [messagesLoading, setMessagesLoading] = useState(false)
+  const [stats, setStats] = useState<ConversationStats>({ weeklyConversations: 0, avgMessagesPerConversation: 0, topKeywords: [] })
+  const [searchQuery, setSearchQuery] = useState('')
+  const [showUnansweredOnly, setShowUnansweredOnly] = useState(false)
+
 
   const fetchData = useCallback(async () => {
     try {
@@ -92,6 +118,67 @@ export function DashboardContent({ userId }: { userId: string }) {
     }
   }, [])
 
+
+  const fetchConversations = useCallback(async (agentId: string) => {
+    try {
+      setConversationsLoading(true)
+      const res = await fetch(`/api/agents/${agentId}/conversations?page=1&limit=50`)
+      if (res.ok) {
+        const data = await res.json()
+        // Fetch messages for each conversation to get count and preview
+        const conversationsWithPreview = await Promise.all(
+          (data.conversations || []).map(async (conv: ConversationWithPreview) => {
+            try {
+              const msgRes = await fetch(`/api/agents/${agentId}/conversations/${conv.id}/messages`)
+              if (msgRes.ok) {
+                const msgData = await msgRes.json()
+                const msgs = msgData.messages || []
+                const lastMsg = msgs[msgs.length - 1]
+                return {
+                  ...conv,
+                  message_count: msgs.length,
+                  last_message_preview: lastMsg?.content?.slice(0, 50) || '',
+                }
+              }
+            } catch { /* ignore */ }
+            return conv
+          })
+        )
+        setConversations(conversationsWithPreview)
+      }
+    } catch {
+      // ignore
+    } finally {
+      setConversationsLoading(false)
+    }
+  }, [])
+
+  const fetchConversationMessages = useCallback(async (agentId: string, conversationId: string) => {
+    try {
+      setMessagesLoading(true)
+      const res = await fetch(`/api/agents/${agentId}/conversations/${conversationId}/messages`)
+      if (res.ok) {
+        const data = await res.json()
+        setConversationMessages(data.messages || [])
+      }
+    } catch {
+      // ignore
+    } finally {
+      setMessagesLoading(false)
+    }
+  }, [])
+
+  const fetchStats = useCallback(async (agentId: string) => {
+    try {
+      const res = await fetch(`/api/agents/${agentId}/conversations/stats`)
+      if (res.ok) {
+        const data = await res.json()
+        setStats(data)
+      }
+    } catch {
+      // ignore
+    }
+  }, [])
   const createAgent = useCallback(async (targetUrl: string) => {
     const trimmed = targetUrl.trim()
     if (!trimmed) return
@@ -156,6 +243,21 @@ export function DashboardContent({ userId }: { userId: string }) {
     }
   }, [selectedAgent, fetchSources])
 
+
+  // Fetch conversations and stats when agent or tab changes
+  useEffect(() => {
+    if (selectedAgent && activeTab === 'conversations') {
+      fetchConversations(selectedAgent.id)
+      fetchStats(selectedAgent.id)
+    }
+  }, [selectedAgent, activeTab, fetchConversations, fetchStats])
+
+  // Fetch messages when conversation is selected
+  useEffect(() => {
+    if (selectedAgent && selectedConversation) {
+      fetchConversationMessages(selectedAgent.id, selectedConversation)
+    }
+  }, [selectedAgent, selectedConversation, fetchConversationMessages])
   // Auto-poll sources if any is in pending or processing status
   useEffect(() => {
     if (!selectedAgent || sources.length === 0) return
@@ -271,6 +373,23 @@ export function DashboardContent({ userId }: { userId: string }) {
       setUpgradingPlan(false)
     }
   }
+
+  function isUnansweredMessage(content: string): boolean {
+    return content.includes('抱歉，这个问题我暂时无法回答')
+  }
+
+  const filteredConversations = conversations.filter(conv => {
+    // Search filter
+    if (searchQuery) {
+      // We filter by preview content; messages are fetched on demand
+      // For MVP, filter by session_id or preview
+      if (conv.session_id && !conv.session_id.toLowerCase().includes(searchQuery.toLowerCase()) &&
+          !(conv.last_message_preview || '').toLowerCase().includes(searchQuery.toLowerCase())) {
+        return false
+      }
+    }
+    return true
+  })
 
   function getEmbedCodeForAgent(agent: Agent) {
     if (typeof window === 'undefined') return ''
@@ -468,6 +587,32 @@ export function DashboardContent({ userId }: { userId: string }) {
           <div className="md:col-span-2 space-y-8">
             {selectedAgent ? (
               <div className="space-y-8">
+                {/* Tab Navigation */}
+                <div className="flex gap-1 bg-gray-100 p-1 rounded-lg w-fit">
+                  <button
+                    onClick={() => { setActiveTab('knowledge'); setSelectedConversation(null) }}
+                    className={`px-4 py-2 text-xs font-medium rounded-md transition-colors cursor-pointer ${
+                      activeTab === 'knowledge'
+                        ? 'bg-white text-gray-900 shadow-sm'
+                        : 'text-gray-500 hover:text-gray-700'
+                    }`}
+                  >
+                    知识库
+                  </button>
+                  <button
+                    onClick={() => setActiveTab('conversations')}
+                    className={`px-4 py-2 text-xs font-medium rounded-md transition-colors cursor-pointer ${
+                      activeTab === 'conversations'
+                        ? 'bg-white text-gray-900 shadow-sm'
+                        : 'text-gray-500 hover:text-gray-700'
+                    }`}
+                  >
+                    对话记录
+                  </button>
+                </div>
+
+                {activeTab === 'knowledge' ? (
+                <div className="space-y-8">
 
                 {/* F2: Agent Ready Banner */}
                 {sources.length > 0 && sources.every(s => s.status === 'success') && (
@@ -689,6 +834,126 @@ export function DashboardContent({ userId }: { userId: string }) {
                     />
                   </div>
                 </section>
+                </div>
+                ) : (
+                /* Conversations Tab */
+                <div className="space-y-6">
+                  {/* Stats Cards */}
+                  <div className="grid grid-cols-3 gap-4">
+                    <div className="bg-white border border-gray-200 rounded-lg p-4">
+                      <p className="text-[11px] text-gray-400 uppercase tracking-wider mb-1">本周对话数</p>
+                      <p className="text-2xl font-semibold text-gray-900">{stats.weeklyConversations}</p>
+                    </div>
+                    <div className="bg-white border border-gray-200 rounded-lg p-4">
+                      <p className="text-[11px] text-gray-400 uppercase tracking-wider mb-1">平均每对话消息数</p>
+                      <p className="text-2xl font-semibold text-gray-900">{stats.avgMessagesPerConversation}</p>
+                    </div>
+                    <div className="bg-white border border-gray-200 rounded-lg p-4">
+                      <p className="text-[11px] text-gray-400 uppercase tracking-wider mb-1">最常见关键词</p>
+                      <div className="flex flex-wrap gap-1.5 mt-1">
+                        {stats.topKeywords.length > 0 ? stats.topKeywords.map((kw, i) => (
+                          <span key={i} className="px-2 py-0.5 bg-gray-100 text-gray-700 text-xs rounded-full">{kw}</span>
+                        )) : <span className="text-sm text-gray-400">本周暂无数据</span>}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Search & Filter Bar */}
+                  <div className="flex gap-3">
+                    <input
+                      type="text"
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      placeholder="搜索对话..."
+                      className="flex-1 px-3 py-2 border border-gray-200 rounded-md bg-white text-sm focus:outline-none focus:ring-1 focus:ring-black"
+                    />
+                    <button
+                      onClick={() => setShowUnansweredOnly(!showUnansweredOnly)}
+                      className={`px-3 py-2 text-xs font-medium rounded-md border transition-colors cursor-pointer ${
+                        showUnansweredOnly
+                          ? 'border-red-300 bg-red-50 text-red-700'
+                          : 'border-gray-200 bg-white text-gray-600 hover:border-gray-300'
+                      }`}
+                    >
+                      {showUnansweredOnly ? '✓ ' : ''}仅显示未解答
+                    </button>
+                  </div>
+
+                  {selectedConversation ? (
+                    /* Conversation Detail View */
+                    <div className="bg-white border border-gray-200 rounded-lg">
+                      <div className="p-4 border-b border-gray-200 flex items-center gap-3">
+                        <button
+                          onClick={() => { setSelectedConversation(null); setConversationMessages([]) }}
+                          className="text-xs text-gray-500 hover:text-gray-700 cursor-pointer"
+                        >
+                          ← 返回列表
+                        </button>
+                        <span className="text-xs font-mono text-gray-400">会话 {selectedConversation.slice(0, 8)}</span>
+                      </div>
+                      <div className="p-4 space-y-3 max-h-[480px] overflow-y-auto">
+                        {messagesLoading ? (
+                          <p className="text-xs text-gray-400 text-center py-8">加载消息中...</p>
+                        ) : conversationMessages.length === 0 ? (
+                          <p className="text-xs text-gray-400 text-center py-8">暂无消息</p>
+                        ) : (
+                          conversationMessages
+                            .filter(msg => !showUnansweredOnly || (msg.role === 'assistant' && isUnansweredMessage(msg.content)) || msg.role === 'user')
+                            .map((msg) => (
+                            <div key={msg.id} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+                              <div className={`max-w-[70%] ${msg.role === 'user' ? 'order-2' : ''}`}>
+                                <div className={`px-3 py-2 rounded-lg text-sm ${
+                                  msg.role === 'user'
+                                    ? 'bg-gray-100 text-gray-900 rounded-br-none'
+                                    : 'bg-white border border-gray-200 text-gray-800 rounded-bl-none'
+                                }`}>
+                                  {msg.content}
+                                </div>
+                                {msg.role === 'assistant' && isUnansweredMessage(msg.content) && (
+                                  <span className="inline-block mt-1 px-1.5 py-0.5 bg-red-100 text-red-600 text-[10px] font-medium rounded">未解答</span>
+                                )}
+                                <p className="text-[10px] text-gray-300 mt-1">{new Date(msg.created_at).toLocaleString('zh-CN')}</p>
+                              </div>
+                            </div>
+                          ))
+                        )}
+                      </div>
+                    </div>
+                  ) : conversationsLoading ? (
+                    <div className="space-y-3">
+                      {[1, 2, 3].map((i) => (
+                        <div key={i} className="h-16 bg-gray-100 rounded-md animate-pulse" />
+                      ))}
+                    </div>
+                  ) : filteredConversations.length === 0 ? (
+                    /* Empty State */
+                    <div className="bg-white border border-gray-200 border-dashed rounded-lg p-12 text-center">
+                      <svg className="w-10 h-10 mx-auto mb-3 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+                      </svg>
+                      <p className="text-sm text-gray-500 mb-1">暂无对话记录</p>
+                      <p className="text-xs text-gray-400">嵌入 Widget 后客户的对话将显示在这里</p>
+                    </div>
+                  ) : (
+                    /* Conversation List */
+                    <div className="bg-white border border-gray-200 rounded-lg divide-y divide-gray-200">
+                      {filteredConversations.map((conv) => (
+                        <div
+                          key={conv.id}
+                          onClick={() => setSelectedConversation(conv.id)}
+                          className="p-4 hover:bg-gray-50 cursor-pointer transition-colors"
+                        >
+                          <div className="flex items-center justify-between mb-1">
+                            <span className="text-xs font-mono text-gray-500">{conv.id.slice(0, 8)}</span>
+                            <span className="text-[11px] text-gray-400">{new Date(conv.created_at).toLocaleString('zh-CN')}</span>
+                          </div>
+                          <p className="text-sm text-gray-700 truncate">{conv.last_message_preview || '暂无消息预览'}</p>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+                )}
               </div>
             ) : (
               <div className="bg-white border border-gray-200 border-dashed rounded-lg p-12 text-center text-gray-400">
