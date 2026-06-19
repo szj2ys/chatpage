@@ -49,6 +49,10 @@ export function DashboardContent({ userId }: { userId: string }) {
   const [sourceAddError, setSourceAddError] = useState<string | null>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
 
+  // Upgrade Modal states
+  const [showUpgradeModal, setShowUpgradeModal] = useState(false)
+  const [upgradingPlan, setUpgradingPlan] = useState(false)
+
   const fetchData = useCallback(async () => {
     try {
       setError(null)
@@ -88,18 +92,59 @@ export function DashboardContent({ userId }: { userId: string }) {
     }
   }, [])
 
-  useEffect(() => {
-    fetchData()
+  const createAgent = useCallback(async (targetUrl: string) => {
+    const trimmed = targetUrl.trim()
+    if (!trimmed) return
+
+    setCreateLoading(true)
+    setCreateError(null)
+    setEmbedCode(null)
+    setChatLink(null)
+
     try {
-      const stored = sessionStorage.getItem('chatpage_prefill_url')
-      if (stored) {
-        setUrl(stored)
-        sessionStorage.removeItem('chatpage_prefill_url')
+      const res = await fetch('/api/agents', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: new URL(trimmed).hostname,
+          url: trimmed,
+        }),
+      })
+
+      if (!res.ok) {
+        const data = await res.json()
+        throw new Error(data.error || '创建失败')
       }
-    } catch {
-      // sessionStorage may be unavailable
+
+      const data = await res.json()
+      setEmbedCode(data.embedCode)
+      setChatLink(data.chatLink)
+      setUrl('')
+      await fetchData()
+
+      // Automatically select the newly created agent to show its details
+      setSelectedAgent(data)
+    } catch (err: unknown) {
+      setCreateError(err instanceof Error ? err.message : '创建失败')
+    } finally {
+      setCreateLoading(false)
     }
   }, [fetchData])
+
+  // Combined effect to load dashboard content and trigger prefill auto-training
+  useEffect(() => {
+    fetchData().then(() => {
+      try {
+        const stored = sessionStorage.getItem('chatpage_prefill_url')
+        if (stored) {
+          sessionStorage.removeItem('chatpage_prefill_url')
+          createAgent(stored)
+        }
+      } catch {
+        // sessionStorage may be unavailable
+      }
+    })
+  }, [fetchData, createAgent])
 
   // Fetch sources when selected agent changes
   useEffect(() => {
@@ -130,45 +175,7 @@ export function DashboardContent({ userId }: { userId: string }) {
 
   async function handleCreate(e: React.FormEvent) {
     e.preventDefault()
-    const trimmed = url.trim()
-    if (!trimmed) return
-
-    setCreateLoading(true)
-    setCreateError(null)
-    setEmbedCode(null)
-    setChatLink(null)
-
-    try {
-      const res = await fetch('/api/agents', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: new URL(trimmed).hostname,
-          url: trimmed,
-        }),
-      })
-
-      if (!res.ok) {
-        const data = await res.json()
-        throw new Error(data.error || '创建失败')
-      }
-
-      const data = await res.json()
-      setEmbedCode(data.embedCode)
-      setChatLink(data.chatLink)
-      setUrl('')
-      await fetchData()
-
-      // Automatically select the newly created agent to show its details
-      const newAgent = data
-      if (newAgent && newAgent.id) {
-        setSelectedAgent(newAgent)
-      }
-    } catch (err: unknown) {
-      setCreateError(err instanceof Error ? err.message : '创建失败')
-    } finally {
-      setCreateLoading(false)
-    }
+    await createAgent(url)
   }
 
   async function handleAddSourceUrl(e: React.FormEvent) {
@@ -249,6 +256,22 @@ export function DashboardContent({ userId }: { userId: string }) {
     }
   }
 
+  async function handleUpgrade() {
+    setUpgradingPlan(true)
+    try {
+      const res = await fetch('/api/upgrade', { method: 'POST' })
+      if (!res.ok) {
+        throw new Error('升级失败')
+      }
+      await fetchData()
+      setShowUpgradeModal(false)
+    } catch {
+      alert('升级失败，请重试')
+    } finally {
+      setUpgradingPlan(false)
+    }
+  }
+
   function getEmbedCodeForAgent(agent: Agent) {
     if (typeof window === 'undefined') return ''
     const origin = window.location.origin
@@ -256,20 +279,30 @@ export function DashboardContent({ userId }: { userId: string }) {
     return `<script src="${origin}/widget.js" data-agent-id="${agent.id}" data-color="#${colorHex}" data-base-url="${origin}"></script>`
   }
 
-  const step = agents.length === 0 ? 1 : selectedAgent && sources.length > 0 ? 3 : 2
+  // F3: Step indicator based on actual source statuses
+  const allSourcesReady = sources.length > 0 && sources.every(s => s.status === 'success')
+  const anySourceActive = sources.some(s => s.status === 'pending' || s.status === 'processing')
+  const allSourcesFailed = sources.length > 0 && sources.every(s => s.status === 'failed')
+  const step = agents.length === 0 ? 1 : selectedAgent && allSourcesReady ? 3 : 2
 
   return (
     <div className="min-h-screen bg-[var(--color-bg)]">
+      {/* Header */}
       <header className="border-b border-[var(--color-border)] bg-[var(--color-surface)] px-6 py-4 flex items-center justify-between">
         <h1 className="text-lg font-semibold text-[var(--color-text-primary)]">ChatPage</h1>
         <div className="flex items-center gap-4">
           {usage && (
-            <span className="text-sm text-[var(--color-text-secondary)]">
-              额度: {usage.current}/{usage.limit === Infinity ? '∞' : usage.limit}
-            </span>
+            <div className="flex items-center gap-2">
+              <span className={`px-2 py-0.5 rounded text-[10px] uppercase font-mono tracking-wider font-semibold ${usage.plan === 'pro' ? 'bg-zinc-900 text-white' : 'bg-zinc-150 text-zinc-600'}`}>
+                {usage.plan === 'pro' ? 'Pro 专业版' : '免费账户'}
+              </span>
+              <span className="text-sm text-[var(--color-text-secondary)]">
+                额度: {usage.current}/{usage.limit === Infinity ? '∞' : usage.limit}
+              </span>
+            </div>
           )}
           <form action="/api/auth/logout" method="POST">
-            <button type="submit" className="text-sm text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]">
+            <button type="submit" className="text-sm text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] transition-colors cursor-pointer">
               退出
             </button>
           </form>
@@ -277,6 +310,29 @@ export function DashboardContent({ userId }: { userId: string }) {
       </header>
 
       <main className="max-w-5xl mx-auto px-6 py-8 space-y-8">
+        {/* Pro Plan Banner */}
+        {usage && usage.plan === 'free' && (
+          <section className="bg-zinc-900 text-white rounded-lg p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+            <div className="space-y-1">
+              <span className="px-2 py-0.5 rounded text-[10px] uppercase font-mono tracking-wider bg-zinc-800 text-zinc-300 font-semibold">
+                Free Tier
+              </span>
+              <h3 className="text-sm font-semibold text-zinc-100">
+                升级至 Pro 专业版，解锁无限对话与文档上传
+              </h3>
+              <p className="text-xs text-zinc-400 max-w-xl leading-relaxed">
+                免费版仅限 1 个 AI 客服、500次月度对话。升级 Pro 可获得 5 个客服、无限消息流、支持 PDF/TXT 训练，以及完整自定义小工具外观的主题色设置。
+              </p>
+            </div>
+            <button
+              onClick={() => setShowUpgradeModal(true)}
+              className="px-4 py-2.5 bg-white text-zinc-950 rounded-md text-xs font-semibold hover:opacity-90 transition-opacity whitespace-nowrap cursor-pointer"
+            >
+              立即开通 Pro (¥199/月)
+            </button>
+          </section>
+        )}
+
         {/* Step indicator */}
         <section className="bg-white border border-gray-200 rounded-lg p-6">
           <h2 className="text-xs font-bold uppercase tracking-wider text-[var(--color-text-secondary)] mb-4">
@@ -326,7 +382,7 @@ export function DashboardContent({ userId }: { userId: string }) {
               <button
                 type="submit"
                 disabled={createLoading || !url.trim()}
-                className="px-5 py-2.5 bg-black hover:bg-zinc-800 text-white rounded-md text-sm font-medium transition-colors disabled:opacity-50"
+                className="px-5 py-2.5 bg-black hover:bg-zinc-800 text-white rounded-md text-sm font-medium transition-colors disabled:opacity-50 cursor-pointer"
               >
                 {createLoading ? '训练中...' : '开始训练'}
               </button>
@@ -352,7 +408,7 @@ export function DashboardContent({ userId }: { userId: string }) {
               ) : error ? (
                 <div className="text-center py-6">
                   <p className="text-sm text-red-600 mb-3">{error}</p>
-                  <button onClick={fetchData} className="px-4 py-2 text-xs border border-gray-200 rounded hover:bg-gray-50">
+                  <button onClick={fetchData} className="px-4 py-2 text-xs border border-gray-200 rounded hover:bg-gray-50 cursor-pointer">
                     重试
                   </button>
                 </div>
@@ -391,7 +447,7 @@ export function DashboardContent({ userId }: { userId: string }) {
                                 fetchData()
                               }
                             }}
-                            className="text-xs text-red-500 hover:text-red-700 hover:underline"
+                            className="text-xs text-red-500 hover:text-red-700 hover:underline cursor-pointer"
                           >
                             删除
                           </button>
@@ -409,6 +465,60 @@ export function DashboardContent({ userId }: { userId: string }) {
           <div className="md:col-span-2 space-y-8">
             {selectedAgent ? (
               <div className="space-y-8">
+
+                {/* F2: Agent Ready Banner */}
+                {sources.length > 0 && sources.every(s => s.status === 'success') && (
+                  <section className="bg-emerald-50 border border-emerald-200 rounded-lg p-5 flex items-center gap-4">
+                    <div className="w-10 h-10 rounded-full bg-emerald-100 flex items-center justify-center shrink-0">
+                      <svg className="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                      </svg>
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <h3 className="text-sm font-semibold text-emerald-900">Agent 训练完成，可以测试了！</h3>
+                      <p className="text-xs text-emerald-700 mt-0.5">你的 AI 客服已完成知识库训练，点击下方立即测试。</p>
+                    </div>
+                    <button
+                      onClick={() => {
+                        document.getElementById('chat-preview')?.scrollIntoView({ behavior: 'smooth' })
+                        document.getElementById('chat-input')?.focus()
+                      }}
+                      className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium rounded-md transition-colors shrink-0 cursor-pointer"
+                    >
+                      立即测试
+                    </button>
+                  </section>
+                )}
+
+
+                {/* F1: Training Progress Indicator */}
+                {sources.some(s => s.status === 'pending' || s.status === 'processing') && (
+                  <section className="bg-white border border-orange-200 rounded-lg p-6">
+                    <div className="flex items-center gap-2 mb-4">
+                      <span className="w-2 h-2 rounded-full bg-orange-400 animate-pulse" />
+                      <h3 className="text-sm font-semibold text-gray-900">训练进度</h3>
+                    </div>
+                    <div className="space-y-3">
+                      {sources.filter(s => s.status === 'pending' || s.status === 'processing').map(source => (
+                        <div key={source.id} className="flex items-center justify-between">
+                          <div className="flex items-center gap-2 text-xs min-w-0">
+                            <span className="px-1.5 py-0.5 rounded text-[10px] bg-gray-150 text-gray-600 uppercase font-mono shrink-0">
+                              {source.type}
+                            </span>
+                            <span className="font-medium text-gray-800 truncate">
+                              {source.type === 'url' ? source.url : source.file_name}
+                            </span>
+                          </div>
+                          <span className="text-[11px] font-medium text-orange-500 animate-pulse shrink-0 ml-3">
+                            {source.status === 'pending' ? '排队中...' : '处理中...'}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                    <p className="text-[11px] text-gray-400 mt-3">页面会自动刷新进度，无需手动操作。</p>
+                  </section>
+                )}
+
                 {/* Knowledge Base (Sources) Management Section */}
                 <section className="bg-white border border-gray-200 rounded-lg p-6 space-y-6">
                   <div>
@@ -433,7 +543,7 @@ export function DashboardContent({ userId }: { userId: string }) {
                       <button
                         type="submit"
                         disabled={sourceAdding || !newSourceUrl.trim()}
-                        className="px-4 py-1.5 bg-black hover:bg-zinc-800 text-white text-xs font-medium rounded transition-colors disabled:opacity-50 whitespace-nowrap"
+                        className="px-4 py-1.5 bg-black hover:bg-zinc-800 text-white text-xs font-medium rounded transition-colors disabled:opacity-50 whitespace-nowrap cursor-pointer"
                       >
                         {sourceAdding ? '添加中...' : '添加 URL'}
                       </button>
@@ -452,7 +562,7 @@ export function DashboardContent({ userId }: { userId: string }) {
                         type="button"
                         onClick={() => fileInputRef.current?.click()}
                         disabled={sourceAdding}
-                        className="px-3 py-1.5 border border-gray-200 hover:border-gray-300 text-xs font-medium rounded bg-white text-gray-700 transition-colors disabled:opacity-50"
+                        className="px-3 py-1.5 border border-gray-200 hover:border-gray-300 text-xs font-medium rounded bg-white text-gray-700 transition-colors disabled:opacity-50 cursor-pointer"
                       >
                         上传文件 (.pdf, .txt, .md)
                       </button>
@@ -506,7 +616,7 @@ export function DashboardContent({ userId }: { userId: string }) {
                               </span>
                               <button
                                 onClick={() => handleDeleteSource(source.id)}
-                                className="text-red-500 hover:text-red-700 font-medium"
+                                className="text-red-500 hover:text-red-700 font-medium cursor-pointer"
                               >
                                 删除
                               </button>
@@ -538,7 +648,7 @@ export function DashboardContent({ userId }: { userId: string }) {
                         navigator.clipboard.writeText(getEmbedCodeForAgent(selectedAgent))
                         alert('已复制嵌入代码')
                       }}
-                      className="mt-2 px-3 py-1.5 bg-black hover:bg-zinc-800 text-white rounded text-xs transition-colors"
+                      className="mt-2 px-3 py-1.5 bg-black hover:bg-zinc-800 text-white rounded text-xs transition-colors cursor-pointer"
                     >
                       复制嵌入代码
                     </button>
@@ -557,7 +667,7 @@ export function DashboardContent({ userId }: { userId: string }) {
                         href={`/chat/${selectedAgent.id}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="px-4 py-1.5 border border-gray-200 hover:bg-gray-50 text-gray-800 text-xs font-medium rounded transition-colors whitespace-nowrap"
+                        className="px-4 py-1.5 border border-gray-200 hover:bg-gray-50 text-gray-800 text-xs font-medium rounded transition-colors whitespace-nowrap cursor-pointer"
                       >
                         在新标签页打开聊天
                       </a>
@@ -566,7 +676,7 @@ export function DashboardContent({ userId }: { userId: string }) {
                 </section>
 
                 {/* Chat Preview section */}
-                <section className="bg-white border border-gray-200 rounded-lg p-6">
+                <section id="chat-preview" className="bg-white border border-gray-200 rounded-lg p-6">
                   <h3 className="text-sm font-semibold text-gray-900 mb-4">在线客服预览 & 测试</h3>
                   <div className="border border-gray-200 rounded-2xl overflow-hidden max-w-sm mx-auto" style={{ height: 480 }}>
                     <ChatWindow
@@ -589,6 +699,60 @@ export function DashboardContent({ userId }: { userId: string }) {
           </div>
         </div>
       </main>
+
+      {/* Upgrade Modal */}
+      {showUpgradeModal && (
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-xl border border-gray-200 max-w-md w-full p-6 shadow-2xl space-y-6 animate-in fade-in zoom-in-95 duration-150">
+            <div className="space-y-2">
+              <h3 className="text-lg font-semibold text-[var(--color-text-primary)]">
+                确认升级至 Pro 专业版
+              </h3>
+              <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed">
+                获得无限流式对话，添加多达 5 个 AI 客服，并完美支持 PDF、TXT 及 Markdown 文件知识库，打造您官网的超级 AI 助手。
+              </p>
+            </div>
+
+            <div className="border-t border-b border-gray-100 py-4 space-y-3">
+              <div className="flex justify-between text-sm">
+                <span className="text-[var(--color-text-secondary)]">Pro 方案套餐</span>
+                <span className="font-semibold text-[var(--color-text-primary)]">¥199 / 月</span>
+              </div>
+              <div className="flex justify-between text-sm">
+                <span className="text-[var(--color-text-secondary)]">扣款周期</span>
+                <span className="text-[var(--color-text-primary)]">按月度计费，可随时取消</span>
+              </div>
+              <div className="flex justify-between text-xs text-green-600 font-medium">
+                <span>✓ 实时开通</span>
+                <span>✓ 极速部署</span>
+              </div>
+            </div>
+
+            <div className="flex gap-3 justify-end">
+              <button
+                onClick={() => setShowUpgradeModal(false)}
+                className="px-4 py-2 border border-gray-200 text-gray-700 text-xs font-medium rounded-md hover:bg-gray-50 transition-colors cursor-pointer"
+              >
+                取消
+              </button>
+              <button
+                onClick={handleUpgrade}
+                disabled={upgradingPlan}
+                className="px-5 py-2 bg-black hover:bg-zinc-800 text-white text-xs font-medium rounded-md transition-colors flex items-center gap-1.5 disabled:opacity-50 cursor-pointer font-semibold"
+              >
+                {upgradingPlan ? (
+                  <>
+                    <span className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
+                    正在开通...
+                  </>
+                ) : (
+                  '立即确认升级'
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       <footer className="text-center py-8 text-xs text-[var(--color-text-secondary)]">
         Powered by ChatPage

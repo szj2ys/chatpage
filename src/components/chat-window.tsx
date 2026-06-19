@@ -129,6 +129,7 @@ export function ChatWindow({
 
       <footer className="border-t p-3 flex gap-2">
         <input
+          id="chat-input"
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={(e) => {
